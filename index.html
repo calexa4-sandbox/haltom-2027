@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HALTOM 2027 Media</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #121212; color: #f2f2f2; font-family: -apple-system, system-ui, Segoe UI, Roboto, sans-serif; }
+  header { padding: 28px 24px 12px; border-bottom: 1px solid #2a2a2a; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  .sub { color: #9a9a9a; font-size: 14px; }
+  .bar { margin-top: 12px; }
+  .bar a { color: #1db954; text-decoration: none; font-size: 14px; border: 1px solid #1db954; border-radius: 16px; padding: 6px 12px; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px 16px 48px; }
+  .row { display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center; padding: 10px 8px; border-radius: 6px; }
+  .row:hover { background: #1f1f1f; }
+  .num { color: #8a8a8a; text-align: right; font-variant-numeric: tabular-nums; }
+  .title { font-size: 16px; }
+  .artist { color: #9a9a9a; font-size: 13px; margin-top: 2px; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .links a { color: #f2f2f2; font-size: 12px; border: 1px solid #3a3a3a; border-radius: 12px; padding: 4px 10px; text-decoration: none; }
+  .links a:hover { border-color: #f2f2f2; }
+  .tag { color: #8a8a8a; font-size: 12px; }
+  .empty { color: #8a8a8a; padding: 24px 8px; }
+  footer { color: #6a6a6a; font-size: 12px; text-align: center; padding: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">HALTOM 2027 Media</h1>
+  <div class="sub" id="updated"></div>
+  <div class="bar" id="bar"></div>
+</header>
+<main>
+  <div id="list"></div>
+</main>
+<footer>HALTOM High School Marching Band · 2027 design team reference</footer>
+<script>
+(async function () {
+  const res = await fetch('media.json', { cache: 'no-store' });
+  const data = await res.json();
+  document.getElementById('title').textContent = data.title || 'HALTOM 2027 Media';
+  document.title = data.title || 'HALTOM 2027 Media';
+  if (data.updated) document.getElementById('updated').textContent = 'Last updated ' + data.updated;
+  if (data.spotify_playlist_url) {
+    const a = document.createElement('a');
+    a.href = data.spotify_playlist_url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Open full playlist on Spotify';
+    document.getElementById('bar').appendChild(a);
+  }
+  const list = document.getElementById('list');
+  const items = data.items || [];
+  if (!items.length) {
+    const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No media yet.';
+    list.appendChild(e); return;
+  }
+  items.forEach(function (it, i) {
+    const row = document.createElement('div'); row.className = 'row';
+    const n = document.createElement('div'); n.className = 'num'; n.textContent = i + 1;
+    const info = document.createElement('div');
+    const t = document.createElement('div'); t.className = 'title'; t.textContent = it.title || '(untitled)';
+    info.appendChild(t);
+    const meta = [it.artist, it.note].filter(Boolean).join(' · ');
+    if (meta) { const m = document.createElement('div'); m.className = 'artist'; m.textContent = meta; info.appendChild(m); }
+    const links = document.createElement('div'); links.className = 'links';
+    (it.links || []).forEach(function (l) {
+      const a = document.createElement('a'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l.label || 'Open';
+      links.appendChild(a);
+    });
+    row.appendChild(n); row.appendChild(info); row.appendChild(links);
+    list.appendChild(row);
+  });
+})();
+</script>
+</body>
+</html>
